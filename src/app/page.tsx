@@ -1,65 +1,61 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import styles from './page.module.css';
+
+type PaperSize = 'a4-landscape' | 'a4-portrait';
 
 export default function Home() {
+  const router = useRouter();
+  const [isCreating, setIsCreating] = useState(false);
+  const [paperSize, setPaperSize] = useState<PaperSize>('a4-portrait');
+
+  const handleCreateRoom = () => {
+    setIsCreating(true);
+    // ランダムなルームIDを生成（8文字の英数字）
+    const roomId = Math.random().toString(36).substring(2, 10);
+    router.push(`/rooms/${roomId}?paperSize=${paperSize}`);
+  };
+
   return (
-    <div className={styles.page}>
+    <div className={styles.container}>
       <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+        <h1 className={styles.title}>Kakeru</h1>
+        <p className={styles.subtitle}>オンライン学習支援・同期ホワイトボード</p>
+        
+        <div className={styles.paperSizeSelector}>
+          <label className={styles.paperSizeLabel}>用紙サイズ</label>
+          <div className={styles.paperSizeOptions}>
+            <button
+              className={`${styles.paperSizeButton} ${
+                paperSize === 'a4-landscape' ? styles.paperSizeButtonActive : ''
+              }`}
+              onClick={() => setPaperSize('a4-landscape')}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+              A4 横向き
+            </button>
+            <button
+              className={`${styles.paperSizeButton} ${
+                paperSize === 'a4-portrait' ? styles.paperSizeButtonActive : ''
+              }`}
+              onClick={() => setPaperSize('a4-portrait')}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              A4 縦向き
+            </button>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        <button
+          className={styles.createButton}
+          onClick={handleCreateRoom}
+          disabled={isCreating}
+        >
+          {isCreating ? '作成中...' : '部屋を作成'}
+        </button>
+        <p className={styles.description}>
+          ワンクリックで新しい学習ルームを作成できます
+        </p>
       </main>
     </div>
   );
